@@ -20,6 +20,11 @@ jobs:
           cp build.gradle/app/build.gradle /tmp/app-build.gradle
           rm -rf settings.gradle build.gradle
           cp /tmp/app-build.gradle app/build.gradle
+          sed -i "s/id 'com.android.application'/id 'com.android.application' version '8.5.2'/" app/build.gradle
+          sed -i 's/id "com.android.application"/id "com.android.application" version "8.5.2"/' app/build.gradle
+          sed -i "s/id 'org.jetbrains.kotlin.android'/id 'org.jetbrains.kotlin.android' version '1.9.24'/" app/build.gradle
+          sed -i 's/id "org.jetbrains.kotlin.android"/id "org.jetbrains.kotlin.android" version "1.9.24"/' app/build.gradle
+          cat app/build.gradle
           cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
