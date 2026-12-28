@@ -43,7 +43,9 @@ jobs:
           include ':app'
           EOF
           gradle :app:assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v4
+                    find app/src -type f -exec sed -i -E 's/gemini-[a-z0-9.-]+/gemini-2.0-flash/g' {} +
+                    gradle :app:assembleDebug --stacktrace
+    - uses: actions/upload-artifact@v4
         with:
           name: danger-ai-apk
           path: app/build/outputs/apk/debug/app-debug.apk
