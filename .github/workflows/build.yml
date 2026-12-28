@@ -16,7 +16,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle :app:assembleDebug --stacktrace
+      - run: |
+          cp settings.gradle/settings.gradle /tmp/settings.gradle
+          cp build.gradle/build.gradle /tmp/app-build.gradle
+          rm -rf settings.gradle build.gradle
+          cp /tmp/settings.gradle settings.gradle
+          cp /tmp/app-build.gradle app/build.gradle
+          find app -type f
+          gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: danger-ai-apk
