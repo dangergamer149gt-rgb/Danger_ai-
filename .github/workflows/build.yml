@@ -17,12 +17,26 @@ jobs:
         with:
           gradle-version: '8.7'
       - run: |
-          cp settings.gradle/settings.gradle /tmp/settings.gradle
-                    cp build.gradle/app/build.gradle /tmp/app-build.gradle
+          cp build.gradle/app/build.gradle /tmp/app-build.gradle
           rm -rf settings.gradle build.gradle
-          cp /tmp/settings.gradle settings.gradle
           cp /tmp/app-build.gradle app/build.gradle
-          find app -type f
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "DangerAI"
+          include ':app'
+          EOF
           gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
