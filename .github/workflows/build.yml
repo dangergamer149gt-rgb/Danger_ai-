@@ -18,7 +18,7 @@ jobs:
           gradle-version: '8.7'
       - run: |
           cp settings.gradle/settings.gradle /tmp/settings.gradle
-          cp build.gradle/build.gradle /tmp/app-build.gradle
+                    cp build.gradle/app/build.gradle /tmp/app-build.gradle
           rm -rf settings.gradle build.gradle
           cp /tmp/settings.gradle settings.gradle
           cp /tmp/app-build.gradle app/build.gradle
