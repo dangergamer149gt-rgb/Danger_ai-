@@ -1,51 +1,22 @@
 name: Build APK
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
+        with: {gradle-version: '8.7'}
       - run: |
-          cp build.gradle/app/build.gradle /tmp/app-build.gradle
+          cp build.gradle/app/build.gradle /tmp/a.gradle
           rm -rf settings.gradle build.gradle
-          cp /tmp/app-build.gradle app/build.gradle
-          sed -i "s/id 'com.android.application'/id 'com.android.application' version '8.5.2'/" app/build.gradle
-          sed -i 's/id "com.android.application"/id "com.android.application" version "8.5.2"/' app/build.gradle
-          sed -i "s/id 'org.jetbrains.kotlin.android'/id 'org.jetbrains.kotlin.android' version '1.9.24'/" app/build.gradle
-          sed -i 's/id "org.jetbrains.kotlin.android"/id "org.jetbrains.kotlin.android" version "1.9.24"/' app/build.gradle
-          cat app/build.gradle
-          cat > settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "DangerAI"
-          include ':app'
-          EOF
+          cp /tmp/a.gradle app/build.gradle
+          sed -i -E "s/(id ['\"]com.android.application['\"])/\1 version '8.5.2'/" app/build.gradle
+          sed -i -E "s/(id ['\"]org.jetbrains.kotlin.android['\"])/\1 version '1.9.24'/" app/build.gradle
+          find app/src -type f -exec sed -i -E 's/gemini-[a-z0-9.-]+/gemini-2.0-flash/g' {} +
+          echo "pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}} dependencyResolutionManagement{repositories{google();mavenCentral()}} rootProject.name='DangerAI'; include ':app'" > settings.gradle
           gradle :app:assembleDebug --stacktrace
-                    find app/src -type f -exec sed -i -E 's/gemini-[a-z0-9.-]+/gemini-2.0-flash/g' {} +
-                    gradle :app:assembleDebug --stacktrace
-    - uses: actions/upload-artifact@v4
-        with:
-          name: danger-ai-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: danger-ai-apk, path: app/build/outputs/apk/debug/app-debug.apk}
